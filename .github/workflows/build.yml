@@ -1,0 +1,203 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Layihəni yarat
+        run: |
+          mkdir -p app/src/main/java/com/example/badgekb app/src/main/res/{drawable,layout,xml}
+          base64 -d > app/src/main/res/drawable/badge.png <<'EOF'
+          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
+          EOF
+
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "badgekb"
+          include(":app")
+          EOF
+
+          cat > build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          echo "android.useAndroidX=true" > gradle.properties
+
+          cat > app/build.gradle.kts <<'EOF'
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.example.badgekb"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.example.badgekb"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = "17" }
+          }
+          dependencies { implementation("androidx.core:core-ktx:1.13.1") }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="Badge Keyboard">
+                  <service
+                      android:name=".MyKeyboard"
+                      android:exported="true"
+                      android:permission="android.permission.BIND_INPUT_METHOD">
+                      <intent-filter>
+                          <action android:name="android.view.InputMethod" />
+                      </intent-filter>
+                      <meta-data android:name="android.view.im" android:resource="@xml/method" />
+                  </service>
+                  <provider
+                      android:name="androidx.core.content.FileProvider"
+                      android:authorities="com.example.badgekb.fileprovider"
+                      android:exported="false"
+                      android:grantUriPermissions="true">
+                      <meta-data
+                          android:name="android.support.FILE_PROVIDER_PATHS"
+                          android:resource="@xml/file_paths" />
+                  </provider>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/res/xml/method.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <input-method xmlns:android="http://schemas.android.com/apk/res/android" />
+          EOF
+
+          cat > app/src/main/res/xml/file_paths.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+              <cache-path name="cache" path="." />
+          </paths>
+          EOF
+
+          cat > app/src/main/res/layout/keyboard.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="80dp"
+              android:orientation="horizontal"
+              android:gravity="center_vertical"
+              android:padding="8dp"
+              android:background="#EEEEEE">
+              <ImageButton
+                  android:id="@+id/switchKb"
+                  android:layout_width="56dp"
+                  android:layout_height="56dp"
+                  android:background="@android:color/transparent"
+                  android:src="@android:drawable/ic_menu_sort_by_size" />
+              <ImageButton
+                  android:id="@+id/badge"
+                  android:layout_width="64dp"
+                  android:layout_height="64dp"
+                  android:layout_marginStart="16dp"
+                  android:background="@android:color/transparent"
+                  android:scaleType="fitCenter"
+                  android:src="@drawable/badge" />
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/java/com/example/badgekb/MyKeyboard.kt <<'EOF'
+          package com.example.badgekb
+
+          import android.content.ClipDescription
+          import android.graphics.Bitmap
+          import android.graphics.BitmapFactory
+          import android.inputmethodservice.InputMethodService
+          import android.view.View
+          import androidx.core.content.FileProvider
+          import androidx.core.view.inputmethod.InputConnectionCompat
+          import androidx.core.view.inputmethod.InputContentInfoCompat
+          import java.io.File
+
+          class MyKeyboard : InputMethodService() {
+              override fun onCreateInputView(): View {
+                  val v = layoutInflater.inflate(R.layout.keyboard, null)
+                  v.findViewById<View>(R.id.badge).setOnClickListener { sendBadge() }
+                  v.findViewById<View>(R.id.switchKb).setOnClickListener { switchToNextInputMethod(false) }
+                  return v
+              }
+
+              private fun sendBadge() {
+                  val file = File(cacheDir, "badge.png")
+                  if (!file.exists()) {
+                      val bmp = BitmapFactory.decodeResource(resources, R.drawable.badge)
+                      file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                  }
+                  val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+                  val info = InputContentInfoCompat(uri, ClipDescription("badge", arrayOf("image/png")), null)
+                  val ic = currentInputConnection ?: return
+                  InputConnectionCompat.commitContent(
+                      ic, currentInputEditorInfo, info,
+                      InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null
+                  )
+              }
+          }
+          EOF
+      - name: APK qur
+        run: gradle assembleDebug --no-daemon
+      - name: Release yarat
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk
