@@ -135,22 +135,22 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
-              android:layout_height="80dp"
+              android:layout_height="56dp"
               android:orientation="horizontal"
               android:gravity="center_vertical"
-              android:padding="8dp"
+              android:padding="6dp"
               android:background="#EEEEEE">
               <ImageButton
                   android:id="@+id/switchKb"
-                  android:layout_width="56dp"
-                  android:layout_height="56dp"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
                   android:background="@android:color/transparent"
                   android:src="@android:drawable/ic_menu_sort_by_size" />
               <ImageButton
                   android:id="@+id/badge"
-                  android:layout_width="64dp"
-                  android:layout_height="64dp"
-                  android:layout_marginStart="16dp"
+                  android:layout_width="40dp"
+                  android:layout_height="40dp"
+                  android:layout_marginStart="8dp"
                   android:background="@android:color/transparent"
                   android:scaleType="fitCenter"
                   android:src="@drawable/badge" />
@@ -181,7 +181,8 @@ jobs:
               private fun sendBadge() {
                   val file = File(cacheDir, "badge.png")
                   if (!file.exists()) {
-                      val bmp = BitmapFactory.decodeResource(resources, R.drawable.badge)
+                      val src = BitmapFactory.decodeResource(resources, R.drawable.badge)
+                      val bmp = Bitmap.createScaledBitmap(src, 96, 96, true)
                       file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
                   }
                   val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
